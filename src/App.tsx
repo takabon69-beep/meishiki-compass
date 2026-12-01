@@ -4,7 +4,7 @@ import { diagnoseUser, type DiagnosisResult } from './utils/astrology';
 type ActiveTab = 'profile' | 'work' | 'relation' | 'rhythm';
 type Gender = 'male' | 'female';
 
-const appTitle = '命式コンパス（算命学ベース）';
+const appTitle = '命式鑑定（算命学ベース）';
 const defaultAccessCodeHash = 'ee800c299ae06ace262346e7516ae7b9b7ce90715b923823d16af5c4afa566b9';
 const configuredAccessCodeHash = import.meta.env.VITE_ACCESS_CODE_HASH || '';
 const acceptedAccessCodeHashes = Array.from(new Set([

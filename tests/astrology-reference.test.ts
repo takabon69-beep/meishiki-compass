@@ -54,6 +54,9 @@ test('keeps the 1970-05-13 rhythm aligned to the 2026 reference year', () => {
     ],
   );
   assert.equal(result.monthlyRhythm.find((node) => node.month === 7)?.seasonPhase, '秋3年目「愚者」');
+  for (const node of result.rhythm) {
+    assert.equal(node.seasonPhase, `${node.season}${node.seasonYear}年目`);
+  }
   assert.equal(result.seasonCycle.startBranch, '巳');
   assert.equal(result.seasonCycle.directionLabel, '順行（右回り）');
   assert.equal(result.seasonCycle.birth.season, '夏');

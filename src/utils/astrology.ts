@@ -130,7 +130,7 @@ export interface DiagnosisResult {
     isTenchusatsu: boolean;
     season: '春' | '夏' | '秋' | '冬'; // 人生の季節
     seasonYear: 1 | 2 | 3;
-    seasonPhase: string;  // 季節内のフェーズ（例：「新芽期」）
+    seasonPhase: string;  // 季節と年次（例：「春1年目」）
     seasonTheme: string;
     seasonAction: string; // その季節に適した行動指针
   }>;
@@ -1977,7 +1977,7 @@ export function diagnoseUser(
     }
     season = lifeSeason.season;
     seasonYear = lifeSeason.seasonYear;
-    seasonPhase = `${lifeSeason.label}「${lifeSeason.archetype}」`;
+    seasonPhase = lifeSeason.label;
     seasonAction = lifeSeason.description;
 
     rhythm.push({

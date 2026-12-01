@@ -1752,7 +1752,7 @@ export function diagnoseUser(
       isTenchusatsu,
       season: monthSeason.detail.season,
       seasonYear: monthSeason.detail.seasonYear,
-      seasonPhase: `${monthSeason.detail.label}「${monthSeason.detail.archetype}」`,
+      seasonPhase: monthSeason.detail.label,
       seasonTheme: monthSeason.detail.theme,
       seasonAction: monthSeason.detail.monthlyDescription ?? monthSeason.detail.description,
       solarTermName: monthSeason.solarTermName,

@@ -1497,14 +1497,10 @@ type WaveLineChartPoint = {
 };
 
 function WaveLineChart({ points, ariaLabel }: { points: WaveLineChartPoint[]; ariaLabel: string }) {
-  const plotLeft = 5;
-  const plotRight = 96;
   const plotTop = 10;
   const plotBottom = 68;
   const pointPositions = points.map((point, index) => {
-    const x = points.length === 1
-      ? 50
-      : plotLeft + (index / (points.length - 1)) * (plotRight - plotLeft);
+    const x = ((index + 0.5) / points.length) * 100;
     const energy = Math.min(12, Math.max(0, point.energy));
     const y = plotBottom - (energy / 12) * (plotBottom - plotTop);
     return { point, x, y };
@@ -1513,42 +1509,44 @@ function WaveLineChart({ points, ariaLabel }: { points: WaveLineChartPoint[]; ar
 
   return (
     <div className="wave-line-chart">
-      <svg viewBox="0 0 100 78" preserveAspectRatio="none" role="img" aria-label={ariaLabel}>
-        {[0, 4, 8, 12].map((energy) => {
-          const y = plotBottom - (energy / 12) * (plotBottom - plotTop);
-          return (
-            <g key={energy}>
-              <line className="wave-line-grid" x1="3" x2="98" y1={y} y2={y} />
+      <div className="wave-line-content">
+        <svg viewBox="0 0 100 78" preserveAspectRatio="none" role="img" aria-label={ariaLabel}>
+          {[0, 4, 8, 12].map((energy) => {
+            const y = plotBottom - (energy / 12) * (plotBottom - plotTop);
+            return (
+              <g key={energy}>
+                <line className="wave-line-grid" x1="3" x2="98" y1={y} y2={y} />
+              </g>
+            );
+          })}
+          {pointPositions.filter(({ point }) => point.isCurrent).map(({ point, x }) => (
+            <line key={point.key} className="wave-line-current-guide" x1={x} x2={x} y1={plotTop - 2} y2={plotBottom + 2} />
+          ))}
+          <polyline className="wave-line-path" points={linePoints} />
+          {pointPositions.map(({ point, x, y }) => (
+            <g key={point.key} className={`wave-line-node${point.isCurrent ? ' current' : ''}${point.isPast ? ' past' : ''}${point.isTenchusatsu ? ' tenchusatsu' : ''}${point.isCaution ? ' caution' : ''}`}>
+              <title>{point.detail}</title>
+              {(point.isTenchusatsu || point.isCaution) && (
+                <circle className="wave-line-halo" cx={x} cy={y} r="4.4" />
+              )}
+              <circle className="wave-line-point" cx={x} cy={y} r={point.isCurrent ? '3.15' : '2.45'} />
             </g>
-          );
-        })}
-        {pointPositions.filter(({ point }) => point.isCurrent).map(({ point, x }) => (
-          <line key={point.key} className="wave-line-current-guide" x1={x} x2={x} y1={plotTop - 2} y2={plotBottom + 2} />
-        ))}
-        <polyline className="wave-line-path" points={linePoints} />
-        {pointPositions.map(({ point, x, y }) => (
-          <g key={point.key} className={`wave-line-node${point.isCurrent ? ' current' : ''}${point.isPast ? ' past' : ''}${point.isTenchusatsu ? ' tenchusatsu' : ''}${point.isCaution ? ' caution' : ''}`}>
-            <title>{point.detail}</title>
-            {(point.isTenchusatsu || point.isCaution) && (
-              <circle className="wave-line-halo" cx={x} cy={y} r="4.4" />
-            )}
-            <circle className="wave-line-point" cx={x} cy={y} r={point.isCurrent ? '3.15' : '2.45'} />
-          </g>
-        ))}
-      </svg>
-      <div
-        className="wave-line-labels"
-        style={{ gridTemplateColumns: `repeat(${points.length}, minmax(0, 1fr))` }}
-      >
-        {points.map((point) => (
-          <div key={point.key} className={`wave-line-label${point.isCurrent ? ' current' : ''}${point.isPast ? ' past' : ''}`}>
-            <strong aria-label={`エネルギー ${point.energy} / 12`}>{point.energy}</strong>
-            <small>{point.branch}</small>
-            <em>{point.season}</em>
-            {point.status && <b>{point.status}</b>}
-            <span>{point.primaryLabel}</span>
-          </div>
-        ))}
+          ))}
+        </svg>
+        <div
+          className="wave-line-labels"
+          style={{ gridTemplateColumns: `repeat(${points.length}, minmax(0, 1fr))` }}
+        >
+          {points.map((point) => (
+            <div key={point.key} className={`wave-line-label${point.isCurrent ? ' current' : ''}${point.isPast ? ' past' : ''}`}>
+              <strong aria-label={`エネルギー ${point.energy} / 12`}>{point.energy}</strong>
+              <small>{point.branch}</small>
+              <em>{point.season}</em>
+              {point.status && <b>{point.status}</b>}
+              <span>{point.primaryLabel}</span>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

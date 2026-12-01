@@ -1562,8 +1562,6 @@ main {
 .wave-line-labels {
   display: grid;
   gap: 0;
-  padding-left: 5%;
-  padding-right: 4%;
 }
 
 .wave-line-label {
@@ -2173,8 +2171,7 @@ main {
     overflow-x: auto;
   }
 
-  .wave-line-chart svg,
-  .wave-line-labels {
+  .wave-line-content {
     min-width: 560px;
   }
 

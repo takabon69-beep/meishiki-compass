@@ -1526,10 +1526,8 @@ function WaveLineChart({ points, ariaLabel }: { points: WaveLineChartPoint[]; ar
           {pointPositions.map(({ point, x, y }) => (
             <g key={point.key} className={`wave-line-node${point.isCurrent ? ' current' : ''}${point.isPast ? ' past' : ''}${point.isTenchusatsu ? ' tenchusatsu' : ''}${point.isCaution ? ' caution' : ''}`}>
               <title>{point.detail}</title>
-              {(point.isTenchusatsu || point.isCaution) && (
-                <circle className="wave-line-halo" cx={x} cy={y} r="4.4" />
-              )}
-              <circle className="wave-line-point" cx={x} cy={y} r={point.isCurrent ? '3.15' : '2.45'} />
+              {/* Non-scaling round caps keep markers circular when the chart stretches. */}
+              <path className="wave-line-point" d={`M ${x} ${y} h 0`} />
             </g>
           ))}
         </svg>

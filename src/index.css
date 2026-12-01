@@ -1522,41 +1522,31 @@ main {
 .wave-line-path {
   fill: none;
   stroke: var(--text);
-  stroke-width: 1.15;
+  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
 
 .wave-line-point {
-  fill: #ffffff;
+  fill: none;
   stroke: var(--text);
-  stroke-width: 1.15;
+  stroke-width: 6;
+  stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
 
 .wave-line-node.current .wave-line-point {
-  stroke-width: 2.2;
+  stroke-width: 8;
 }
 
 .wave-line-node.past {
   opacity: 0.64;
 }
 
-.wave-line-halo {
-  fill: #ffffff;
-  stroke: #666666;
-  stroke-width: 0.85;
-  stroke-dasharray: 1.4 1.4;
-  vector-effect: non-scaling-stroke;
-}
-
-.wave-line-node.tenchusatsu .wave-line-point {
-  stroke-width: 1.7;
-}
-
+.wave-line-node.tenchusatsu .wave-line-point,
 .wave-line-node.caution .wave-line-point {
-  fill: #ededed;
+  stroke: #666666;
 }
 
 .wave-line-labels {

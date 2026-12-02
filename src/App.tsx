@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { diagnoseUser, type DiagnosisResult } from './utils/astrology';
+import { JAPANESE_ERAS, clampBirthDate, formatJapaneseDate, getBirthDateLimits, getJapaneseEra, makeBirthDate, type BirthDate } from './utils/birthDate';
 
 type ActiveTab = 'profile' | 'work' | 'relation' | 'rhythm';
 type Gender = 'male' | 'female';
@@ -78,7 +79,6 @@ function AccessGate({ onUnlock }: { onUnlock: () => void }) {
     <div className="app-container access-screen">
       <main className="access-shell">
         <section className="access-panel">
-          <span className="eyebrow">PRIVATE PREVIEW</span>
           <h1>{appTitle}</h1>
           <p>
             このページは、パスコードを知っている方だけに公開しています。
@@ -112,28 +112,15 @@ function AccessSetupRequired() {
     <div className="app-container access-screen">
       <main className="access-shell">
         <section className="access-panel">
-          <span className="eyebrow">SETUP REQUIRED</span>
           <h1>パスコード未設定です</h1>
           <p>
             公開用ビルドにアクセス用のSecretが入っていません。
-            GitHubのActions Secretに「VITE_ACCESS_CODE_HASH」を追加してから、Deploy workflowを再実行してください。
+            公開用のアクセスコードを設定してから、公開処理を再実行してください。
           </p>
         </section>
       </main>
     </div>
   );
-}
-
-function makeBirthDate(year: string, month: string, day: string) {
-  return new Date(Number(year), Number(month) - 1, Number(day), 12, 0, 0);
-}
-
-function getDaysInMonth(year: string, month: string) {
-  return new Date(Number(year), Number(month), 0).getDate();
-}
-
-function clampDay(year: string, month: string, day: string) {
-  return String(Math.min(Number(day), getDaysInMonth(year, month)));
 }
 
 type EnergyStarCorrespondence = {
@@ -441,7 +428,6 @@ function FoundationNotesPanel({
   return (
     <section className="foundation-panel" aria-label="四柱推命の基礎情報">
       <div className="foundation-heading">
-        <span className="eyebrow">PROFILE GUIDE</span>
         <h3>{targetLabel}のプロファイル</h3>
         <p>
           四柱は、{targetLabel}を中心にして、人間関係の距離感ごとにどんな顔が出やすいかを見る場所です。
@@ -556,7 +542,6 @@ function NatalChartTable({ result }: { result: DiagnosisResult }) {
   return (
     <section className="natal-chart-panel" aria-label="命式と蔵干">
       <div className="natal-chart-copy">
-        <span className="eyebrow">NATAL STEMS</span>
         <h3>命式・蔵干表</h3>
         <p>
           天干と地支、地支の中に含まれる蔵干を並べています。
@@ -604,7 +589,6 @@ function NatalChartTable({ result }: { result: DiagnosisResult }) {
 }
 
 function InsightCard({
-  eyebrow,
   title,
   body,
   items,
@@ -616,7 +600,6 @@ function InsightCard({
 }) {
   return (
     <article className="insight-card">
-      <span className="eyebrow">{eyebrow}</span>
       <h3>{title}</h3>
       <p>{body}</p>
       <ul>
@@ -888,7 +871,6 @@ function LifeChartPanel({ result, targetLabel }: { result: DiagnosisResult; targ
   return (
     <section className="life-chart-panel" aria-label="人体星図">
       <div className="life-chart-copy">
-        <span className="eyebrow">YOUSEN CHART</span>
         <h3>{targetLabel}の人体星図</h3>
         <p>
           参考画像の配置に合わせ、①〜⑤は十大主星、A〜Cは十二大従星として表示しています。
@@ -941,7 +923,6 @@ function CenterStarPracticalPanel({ result, targetLabel }: { result: DiagnosisRe
   return (
     <section className="center-star-panel" aria-label="中心星の実用メモ">
       <div className="center-star-heading">
-        <span className="eyebrow">CENTER STAR</span>
         <h3>{targetLabel}の中心星は{centerStar}</h3>
         <p>
           算命学では「{centerStar}」、四柱推命では「{guide.sourceName}」として見る星です。
@@ -1051,7 +1032,6 @@ function ActionAreaPanel({ result, targetLabel }: { result: DiagnosisResult; tar
   return (
     <section className="action-area-panel" aria-label="行動エリア">
       <div className="action-area-copy">
-        <span className="eyebrow">ACTION AREA</span>
         <h3>{targetLabel}の行動エリア</h3>
         <p>
           この三角形は、{targetLabel}が自然に動きやすい範囲を表しています。
@@ -1068,7 +1048,7 @@ function ActionAreaPanel({ result, targetLabel }: { result: DiagnosisResult; tar
         <svg
           viewBox="-10 -12 120 124"
           role="img"
-          aria-label={`行動エリア三角形：${actionArea.points.map((point) => `${point.label} No.${point.number}`).join('、')}`}
+          aria-label={`行動エリア三角形：${actionArea.points.map((point) => `${point.label} ${point.number}番`).join('、')}`}
         >
           <circle cx="50" cy="50" r="42" />
           <line x1="50" y1="8" x2="50" y2="92" />
@@ -1084,16 +1064,16 @@ function ActionAreaPanel({ result, targetLabel }: { result: DiagnosisResult; tar
             { number: 31, x: 50, y: 87 },
             { number: 46, x: 18, y: 46 },
           ].filter(({ number }) => !pointsByNumber.has(number)).map(({ number, x, y }) => (
-            <text key={number} x={x} y={y} className="axis">No.{number}</text>
+            <text key={number} x={x} y={y} className="axis">{number}番</text>
           ))}
           {pointLabels.map(({ point, x, y }) => (
             <line key={point.number} className="action-label-line" x1={point.x} y1={point.y} x2={x} y2={y} />
           ))}
           {pointLabels.map(({ point, x, y }) => (
             <g key={point.number}>
-              <title>{`No.${point.number} ${point.stem}${point.branch}`}</title>
+              <title>{`${point.number}番 ${point.stem}${point.branch}`}</title>
               <circle className="action-dot" cx={point.x} cy={point.y} r="2.2" />
-              <text className="dot-label" x={x} y={y}>No.{point.number}</text>
+              <text className="dot-label" x={x} y={y}>{point.number}番</text>
             </g>
           ))}
         </svg>
@@ -1103,7 +1083,7 @@ function ActionAreaPanel({ result, targetLabel }: { result: DiagnosisResult; tar
         {actionArea.points.map((point) => (
           <article key={point.pillar}>
             <span>{point.label}</span>
-            <strong>No.{point.number} {point.stem}{point.branch}</strong>
+            <strong>{point.number}番 {point.stem}{point.branch}</strong>
             <p>{point.area}の部屋 / {point.energyStar} / {point.energyValue}</p>
           </article>
         ))}
@@ -1398,7 +1378,6 @@ function TalentEnergyPanel({ result, targetLabel }: { result: DiagnosisResult; t
   return (
     <section className="talent-energy-panel" aria-label="才能エネルギー">
       <div className="talent-summary">
-        <span className="eyebrow">TALENT ENERGY</span>
         <h3>{targetLabel}の才能エネルギー</h3>
         <p>
           ここでは、{targetLabel}が無意識に使いたくなる才能を見ます。
@@ -1423,7 +1402,7 @@ function TalentEnergyPanel({ result, targetLabel }: { result: DiagnosisResult; t
           const guide = getTalentEnergyGuide(entry.star);
           return (
             <article key={entry.stem}>
-              <span>No.{index + 1}</span>
+              <span>{index + 1}位</span>
               <strong>{entry.star}</strong>
               <em>{entry.phenomenon}</em>
               <p>{entry.totalEnergy} = {entry.baseEnergy} × {entry.count}</p>
@@ -1573,7 +1552,6 @@ function RhythmPanel({ result }: { result: DiagnosisResult }) {
   return (
     <div className="rhythm-view">
       <article className="wide-card">
-        <span className="eyebrow">TENCHUSATSU</span>
         <h3>{result.tenchusatsu.name}（{result.tenchusatsu.shichuName}）</h3>
         <p>{result.tenchusatsu.principle}</p>
         <p>{result.tenchusatsu.description}</p>
@@ -1630,7 +1608,6 @@ function RhythmPanel({ result }: { result: DiagnosisResult }) {
       </article>
 
       <article className="rhythm-summary-card">
-        <span className="eyebrow">YEAR WAVE</span>
         <h3>{currentYearNode.year}年の年運</h3>
         <strong>{currentYearNode.waveLabel}・{currentYearNode.waveEnergy}/12</strong>
         <p><b>{currentYearNode.seasonPhase}・{currentYearNode.seasonTheme}</b></p>
@@ -1639,7 +1616,6 @@ function RhythmPanel({ result }: { result: DiagnosisResult }) {
       </article>
 
       <article className="rhythm-summary-card">
-        <span className="eyebrow">MONTH WAVE</span>
         <h3>{currentMonthNode.month}月の月運</h3>
         <strong>{currentMonthNode.label}・{currentMonthNode.energy}/12</strong>
         <p><b>{currentMonthNode.seasonPhase}・{currentMonthNode.seasonTheme}</b></p>
@@ -1650,7 +1626,6 @@ function RhythmPanel({ result }: { result: DiagnosisResult }) {
       <section className="major-luck-panel" aria-label="大運">
         <div className="major-luck-heading">
           <div>
-            <span className="eyebrow">MAJOR LUCK</span>
             <h3>大運（10年運）</h3>
             <p>
               大運は、算命学と四柱推命に共通する10年ごとの後天運です。
@@ -1746,7 +1721,6 @@ function RhythmPanel({ result }: { result: DiagnosisResult }) {
       <section className="wave-section year-wave" aria-label="年運の波動">
         <div className="wave-heading">
           <div>
-            <span className="eyebrow">12 YEARS</span>
             <h3>年運の波動</h3>
           </div>
           <p>過去2年と、今年を含む今後10年を並べています。前の流れが次の判断にどうつながるかを見るための年表です。</p>
@@ -1779,7 +1753,6 @@ function RhythmPanel({ result }: { result: DiagnosisResult }) {
       <section className="wave-section" aria-label="月運の波動">
         <div className="wave-heading">
           <div>
-            <span className="eyebrow">12 MONTHS</span>
             <h3>月運の波動</h3>
           </div>
           <p>毎年くる月の流れです。1月は丑、12月は子として見ます。</p>
@@ -1837,17 +1810,32 @@ function App() {
   const [birthYear, setBirthYear] = useState('2000');
   const [birthMonth, setBirthMonth] = useState('1');
   const [birthDay, setBirthDay] = useState('1');
+  const [calendarMode, setCalendarMode] = useState<'western' | 'japanese'>('western');
   const [birthHour, setBirthHour] = useState('12');
+  const [birthMinute, setBirthMinute] = useState('0');
+  const [isBirthTimeUnknown, setIsBirthTimeUnknown] = useState(false);
   const [gender, setGender] = useState<Gender>('male');
   const [activeTab, setActiveTab] = useState<ActiveTab>('profile');
   const [result, setResult] = useState<DiagnosisResult | null>(null);
 
   const targetLabel = targetName.trim() || 'あなた';
   const currentYear = new Date().getFullYear();
-  const yearOptions = Array.from({ length: currentYear - 1900 + 1 }, (_, index) => String(currentYear - index));
-  const monthOptions = Array.from({ length: 12 }, (_, index) => String(index + 1));
-  const dayOptions = Array.from({ length: getDaysInMonth(birthYear, birthMonth) }, (_, index) => String(index + 1));
-  const birthDateLabel = `${birthYear}/${birthMonth.padStart(2, '0')}/${birthDay.padStart(2, '0')}`;
+  const birthDate = { year: Number(birthYear), month: Number(birthMonth), day: Number(birthDay) };
+  const japaneseEra = getJapaneseEra(birthDate);
+  const inputEra = calendarMode === 'japanese' ? japaneseEra : undefined;
+  const dateLimits = getBirthDateLimits(birthDate, inputEra, currentYear);
+  const yearOptions = Array.from({ length: dateLimits.maxYear - dateLimits.minYear + 1 }, (_, index) => String(dateLimits.maxYear - index));
+  const monthOptions = Array.from({ length: dateLimits.maxMonth - dateLimits.minMonth + 1 }, (_, index) => String(dateLimits.minMonth + index));
+  const dayOptions = Array.from({ length: dateLimits.maxDay - dateLimits.minDay + 1 }, (_, index) => String(dateLimits.minDay + index));
+  const westernDateLabel = `${birthYear}/${birthMonth.padStart(2, '0')}/${birthDay.padStart(2, '0')}`;
+  const japaneseDateLabel = formatJapaneseDate(birthDate);
+  const birthDateLabel = `${westernDateLabel}${japaneseDateLabel ? `（${japaneseDateLabel}）` : ''}`;
+  const updateBirthDate = (next: BirthDate, era = inputEra) => {
+    const date = clampBirthDate(next, era, currentYear);
+    setBirthYear(String(date.year));
+    setBirthMonth(String(date.month));
+    setBirthDay(String(date.day));
+  };
   const insightCards = useMemo(
     () => result ? buildInsightCards(result, targetLabel) : [],
     [result, targetLabel],
@@ -1867,8 +1855,9 @@ function App() {
   const handleDiagnose = (e: React.FormEvent) => {
     e.preventDefault();
 
-    const hourVal = birthHour !== '' ? Number.parseInt(birthHour, 10) : undefined;
-    setResult(diagnoseUser(makeBirthDate(birthYear, birthMonth, birthDay), hourVal, gender));
+    const hourVal = isBirthTimeUnknown ? undefined : Number.parseInt(birthHour, 10);
+    const time = hourVal === undefined ? undefined : { hour: hourVal, minute: Number(birthMinute) };
+    setResult(diagnoseUser(makeBirthDate(birthDate, time), hourVal, gender));
     setActiveTab('profile');
   };
 
@@ -1883,7 +1872,6 @@ function App() {
   return (
     <div className={`app-container ${result ? getThemeClass(result.personality.element) : ''}`}>
       <header className="app-header">
-        <div className="app-kicker">PERSONAL MEISHIKI PROFILE</div>
         <h1 className="app-title">{appTitle}</h1>
         <p className="app-subtitle">
           命式から、その人の持ち味、力の出し方、仕事で活きる役割を読み解くプロファイルツール
@@ -1895,7 +1883,6 @@ function App() {
           <form onSubmit={handleDiagnose} className="tool-shell">
             <section className="form-panel">
               <div className="panel-heading">
-                <span className="eyebrow">INPUT</span>
                 <h2>自分を知る</h2>
               </div>
 
@@ -1914,21 +1901,43 @@ function App() {
 
               <div className="form-row">
                 <fieldset className="form-group date-select-group">
-                  <span className="form-label">生年月日</span>
-                  <div className="date-select-grid">
+                  <legend className="form-label">生年月日</legend>
+                  <div className="calendar-mode" role="radiogroup" aria-label="暦の選択">
+                    {([['western', '西暦'], ['japanese', '和暦']] as const).map(([mode, label]) => (
+                      <label key={mode}>
+                        <input type="radio" name="calendar-mode" value={mode}
+                          checked={calendarMode === mode}
+                          disabled={mode === 'japanese' && !japaneseEra}
+                          title={mode === 'japanese' && !japaneseEra ? '和暦入力は大正以降に対応しています' : undefined}
+                          onChange={() => setCalendarMode(mode)} />
+                        <span>{label}</span>
+                      </label>
+                    ))}
+                  </div>
+                  <div className={`date-select-grid${inputEra ? ' japanese-date-grid' : ''}`}>
+                    {inputEra && (
+                      <label>
+                        <span>元号</span>
+                        <select className="form-input" value={inputEra.name}
+                          onChange={(e) => {
+                            const era = JAPANESE_ERAS.find((item) => item.name === e.target.value);
+                            if (era) updateBirthDate(birthDate, era);
+                          }}>
+                          {[...JAPANESE_ERAS].reverse().map((era) => (
+                            <option key={era.name} value={era.name}>{era.name}</option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
                     <label>
                       <span>年</span>
                       <select
                         className="form-input"
                         value={birthYear}
-                        onChange={(e) => {
-                          const nextYear = e.target.value;
-                          setBirthYear(nextYear);
-                          setBirthDay((currentDay) => clampDay(nextYear, birthMonth, currentDay));
-                        }}
+                        onChange={(e) => updateBirthDate({ ...birthDate, year: Number(e.target.value) })}
                       >
                         {yearOptions.map((year) => (
-                          <option key={year} value={year}>{year}年</option>
+                          <option key={year} value={year}>{inputEra ? Number(year) === inputEra.start.year ? '元年' : `${Number(year) - inputEra.start.year + 1}年` : `${year}年`}</option>
                         ))}
                       </select>
                     </label>
@@ -1937,11 +1946,7 @@ function App() {
                       <select
                         className="form-input"
                         value={birthMonth}
-                        onChange={(e) => {
-                          const nextMonth = e.target.value;
-                          setBirthMonth(nextMonth);
-                          setBirthDay((currentDay) => clampDay(birthYear, nextMonth, currentDay));
-                        }}
+                        onChange={(e) => updateBirthDate({ ...birthDate, month: Number(e.target.value) })}
                       >
                         {monthOptions.map((month) => (
                           <option key={month} value={month}>{month}月</option>
@@ -1953,7 +1958,7 @@ function App() {
                       <select
                         className="form-input"
                         value={birthDay}
-                        onChange={(e) => setBirthDay(e.target.value)}
+                        onChange={(e) => updateBirthDate({ ...birthDate, day: Number(e.target.value) })}
                       >
                         {dayOptions.map((day) => (
                           <option key={day} value={day}>{day}日</option>
@@ -1961,20 +1966,42 @@ function App() {
                       </select>
                     </label>
                   </div>
+                  <p className="date-equivalent" aria-live="polite">
+                    {inputEra ? `西暦 ${westernDateLabel}` : japaneseDateLabel}
+                  </p>
                 </fieldset>
-                <label className="form-group">
-                  <span className="form-label">出生時間</span>
-                  <select
-                    className="form-input"
-                    value={birthHour}
-                    onChange={(e) => setBirthHour(e.target.value)}
-                  >
-                    <option value="">不明 / 指定なし（三柱）</option>
-                    {Array.from({ length: 24 }).map((_, i) => (
-                      <option key={i} value={i}>{String(i).padStart(2, '0')}:00頃</option>
-                    ))}
-                  </select>
-                </label>
+                <div className="form-group birth-time-group" role="group" aria-labelledby="birth-time-label">
+                  <div className="birth-time-heading">
+                    <span className="form-label" id="birth-time-label">出生時間</span>
+                    <label className="unknown-time-toggle">
+                      <input type="checkbox" checked={isBirthTimeUnknown}
+                        onChange={(e) => setIsBirthTimeUnknown(e.target.checked)} />
+                      <span>不明</span>
+                    </label>
+                  </div>
+                  <div className="birth-time-selects">
+                    <label>
+                      <span>時</span>
+                      <select id="birth-hour" className="form-input" aria-label="出生時"
+                        value={birthHour} disabled={isBirthTimeUnknown}
+                        onChange={(e) => setBirthHour(e.target.value)}>
+                        {Array.from({ length: 24 }, (_, hour) => (
+                          <option key={hour} value={hour}>{String(hour).padStart(2, '0')}時</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      <span>分</span>
+                      <select className="form-input" aria-label="出生分"
+                        value={birthMinute} disabled={isBirthTimeUnknown}
+                        onChange={(e) => setBirthMinute(e.target.value)}>
+                        {Array.from({ length: 60 }, (_, minute) => (
+                          <option key={minute} value={minute}>{String(minute).padStart(2, '0')}分</option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                </div>
                 <label className="form-group">
                   <span className="form-label">性別（大運計算用）</span>
                   <select
@@ -2003,7 +2030,6 @@ function App() {
 
             <section className="summary-panel">
               <div className="summary-copy">
-                <span className="eyebrow">YOUR PROFILE</span>
                 <div className="summary-title-row">
                   <h2>
                     {targetLabel}は「{result.personality.alias}」タイプ
@@ -2028,7 +2054,7 @@ function App() {
                   <span>自然界：{result.personality.natureSymbol}</span>
                   <span>{result.personality.instinct}</span>
                   <span>大運：{result.majorLuck.directionLabel}</span>
-                  {birthHour !== '' && <span>{birthHour}:00頃</span>}
+                  <span>{isBirthTimeUnknown ? '出生時間不明' : `${birthHour}時${birthMinute.padStart(2, '0')}分`}</span>
                 </div>
               </div>
               <div className="summary-visual">
@@ -2052,7 +2078,7 @@ function App() {
               <button type="button" className="btn-secondary screen-only" onClick={handleReset}>入力に戻る</button>
             </section>
 
-            <FoundationNotesPanel result={result} hasHour={birthHour !== ''} targetLabel={targetLabel} />
+            <FoundationNotesPanel result={result} hasHour={!isBirthTimeUnknown} targetLabel={targetLabel} />
 
             <NatalChartTable result={result} />
 
@@ -2093,7 +2119,6 @@ function App() {
                 <h2 className="print-section-title">本質気質</h2>
                 <div className="detail-grid">
                   <article>
-                    <span className="eyebrow">CORE</span>
                     <h3>本質のキーワード</h3>
                     <p>{result.personality.shortDesc}</p>
                     <h4>強み</h4>
@@ -2102,7 +2127,6 @@ function App() {
                     </ul>
                   </article>
                   <article>
-                    <span className="eyebrow">CARE</span>
                     <h3>気をつけたいこと</h3>
                     <ul className="check-list">
                       {result.personality.weaknesses.map((item) => <li key={item}>{item}</li>)}
@@ -2111,7 +2135,6 @@ function App() {
                     <p>{result.personality.advice}</p>
                   </article>
                   <article className="wide-card stem-meaning-card">
-                    <span className="eyebrow">TEN STEM MEANING</span>
                     <h3>十干の意味</h3>
                     <div className="stem-meaning-grid">
                       <div>
@@ -2134,14 +2157,12 @@ function App() {
                 <h2 className="print-section-title">仕事と役割</h2>
                 <div className="detail-grid">
                   <article className="wide-card">
-                    <span className="eyebrow">WORK STYLE</span>
                     <h3>{result.jobStyle.primaryStar}（{result.jobStyle.primaryStarReading}）</h3>
                     <p>{result.jobStyle.description}</p>
                     <p>{result.jobStyle.workStyle}</p>
                   </article>
                   {workGuide && (
                     <article className="wide-card work-advice-card">
-                      <span className="eyebrow">CAREER GUIDE</span>
                       <h3>適職・働き方の使い方</h3>
                       <div className="work-guide-grid">
                         <div>
@@ -2163,7 +2184,6 @@ function App() {
                     </article>
                   )}
                   <article>
-                    <span className="eyebrow">GOOD FIELD</span>
                     <h3>活きやすい領域</h3>
                     <div className="career-grid">
                       {result.jobStyle.suitableCareers.map((career) => (
@@ -2173,7 +2193,6 @@ function App() {
                   </article>
                   {workGuide && (
                     <article>
-                      <span className="eyebrow">REFERENCE FIELD</span>
                       <h3>適職例</h3>
                       <div className="career-grid">
                         {workGuide.fields.map((field) => (
@@ -2184,7 +2203,6 @@ function App() {
                   )}
                   {workEnergyGuide && (
                     <article>
-                      <span className="eyebrow">WORK ENERGY</span>
                       <h3>仕事でのエネルギーの使い方</h3>
                       {currentEnergyGuide && (
                         <p className="small-note">
@@ -2214,7 +2232,6 @@ function App() {
                 <h2 className="print-section-title">関係性</h2>
                 <div className="detail-grid relation-grid">
                   <article className="wide-card">
-                    <span className="eyebrow">COMMUNICATION</span>
                     <h3>{result.jobStyle.primaryStar}タイプと接するとき</h3>
                     <p className="small-note">
                       ここでは、{targetLabel}の中心に出ている{result.jobStyle.primaryStar}を「この星」「このタイプ」として見ます。
